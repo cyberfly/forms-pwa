@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!--
+    viewport meta tag: Makes the page look correct on mobile phones.
+    Without this, mobile browsers zoom out and show a tiny desktop view.
+  -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Office Forms</title>
+
+  <!--
+    Link to our PWA manifest.
+    This tells the browser the app's name, icon, colors, etc.
+    Required for the "Install App" feature.
+  -->
+  <link rel="manifest" href="manifest.json" />
+
+  <!--
+    theme-color: Sets the browser toolbar color on mobile.
+    Must match the theme_color in manifest.json.
+  -->
+  <meta name="theme-color" content="#2563eb" />
+
+  <!-- Apple-specific PWA tags (for Safari on iPhone) -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="icon" href="icons/icon-192.png" type="image/png" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="OfficeForms" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════
+       INSTALL BANNER
+       This is hidden by default. JavaScript shows it when
+       the browser fires the "beforeinstallprompt" event,
+       which means the app CAN be installed.
+  ═══════════════════════════════════════════════════════ -->
+  <div id="install-banner" class="install-banner hidden">
+    <div class="install-banner-content">
+      <span>📲 Install this app on your device for offline use!</span>
+      <div class="install-banner-buttons">
+        <button id="btn-install" class="btn btn-white">Install</button>
+        <button id="btn-dismiss" class="btn btn-ghost">Later</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       APP HEADER
+  ═══════════════════════════════════════════════════════ -->
+  <header class="app-header">
+    <div class="header-inner">
+      <h1 class="app-title">🏢 Office Forms</h1>
+      <span id="offline-badge" class="badge badge-offline hidden">Offline</span>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════════
+       MAIN CONTENT
+  ═══════════════════════════════════════════════════════ -->
+  <main class="container">
+
+    <!-- Notification permission request bar -->
+    <div id="notif-bar" class="notif-bar hidden">
+      <span>🔔 Enable notifications to get updates on your submissions</span>
+      <button id="btn-enable-notif" class="btn btn-sm btn-primary">Enable</button>
+    </div>
+
+    <!-- Section: Available Forms -->
+    <section class="section">
+      <h2 class="section-title">Available Forms</h2>
+      <p class="section-desc">Select a form to submit your application.</p>
+
+      <div class="card-grid">
+
+        <!-- ─── Form Card 1: Leave Application ──────────────── -->
+        <a href="form-leave.html" class="form-card">
+          <div class="form-card-icon">🏖️</div>
+          <div class="form-card-body">
+            <h3 class="form-card-title">Leave Application</h3>
+            <p class="form-card-desc">
+              Request annual, sick, or emergency leave.
+              Fill in your dates and reason.
+            </p>
+          </div>
+          <span class="form-card-arrow">→</span>
+        </a>
+
+        <!-- ─── Form Card 2: Maintenance Request ────────────── -->
+        <a href="form-maintenance.html" class="form-card">
+          <div class="form-card-icon">🔧</div>
+          <div class="form-card-body">
+            <h3 class="form-card-title">Maintenance Request</h3>
+            <p class="form-card-desc">
+              Report a building issue. Include a photo and
+              your GPS location.
+            </p>
+          </div>
+          <span class="form-card-arrow">→</span>
+        </a>
+
+      </div>
+    </section>
+
+    <!-- Section: My Submissions (loaded from localStorage) -->
+    <section class="section">
+      <h2 class="section-title">My Submissions</h2>
+
+      <!-- This list is populated by JavaScript (app.js) -->
+      <div id="submissions-list">
+        <p class="empty-state">No submissions yet. Fill out a form above!</p>
+      </div>
+    </section>
+
+    <!-- Section: Test Push Notification (demo button) -->
+    <section class="section">
+      <h2 class="section-title">Notification Demo</h2>
+      <p class="section-desc">
+        Test how push notifications will look on your device.
+      </p>
+      <button id="btn-test-notif" class="btn btn-outline btn-full">
+        🔔 Send Test Notification
+      </button>
+    </section>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SCRIPTS
+       Load order matters:
+         1. storage.js   — must load first (used by others)
+         2. notifications.js — used by app.js
+         3. app.js       — runs last, uses the above
+  ═══════════════════════════════════════════════════════ -->
+  <script src="js/storage.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>

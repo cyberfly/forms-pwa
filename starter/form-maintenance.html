@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maintenance Request — Office Forms</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="icon" href="icons/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════
+       HEADER
+  ═══════════════════════════════════════════════════════ -->
+  <header class="app-header">
+    <div class="header-inner">
+      <a href="index.html" class="back-link">← Back</a>
+      <h1 class="app-title">🔧 Maintenance Request</h1>
+      <span id="offline-badge" class="badge badge-offline hidden">Offline</span>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ─── Success Message ─────────────────────────────────── -->
+    <div id="success-message" class="alert alert-success hidden">
+      <h3>✅ Maintenance Request Submitted!</h3>
+      <p>Your request has been saved. The maintenance team will be notified.</p>
+      <a href="index.html" class="btn btn-primary" style="margin-top:1rem; display:inline-block;">
+        Back to Home
+      </a>
+    </div>
+
+    <!-- ─── The Maintenance Request Form ─────────────────── -->
+    <div id="form-wrapper">
+
+      <div class="form-intro card">
+        <h2>Maintenance Request Form</h2>
+        <p>Report a building or equipment issue. You can add a <strong>photo</strong> and your <strong>GPS location</strong> to help the team respond faster.</p>
+      </div>
+
+      <form id="maintenance-form" class="form-card-full" novalidate>
+
+        <!-- ── Section 1: Reporter Information ── -->
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend">1. Reported By</legend>
+
+          <div class="field">
+            <label for="rep-name" class="label">Your Full Name <span class="required">*</span></label>
+            <input
+              type="text"
+              id="rep-name"
+              name="rep-name"
+              class="input"
+              placeholder="e.g. Siti binti Rahmat"
+              required
+            />
+            <span class="field-error" id="err-rep-name"></span>
+          </div>
+
+          <div class="field">
+            <label for="rep-phone" class="label">Contact Number <span class="required">*</span></label>
+            <input
+              type="tel"
+              id="rep-phone"
+              name="rep-phone"
+              class="input"
+              placeholder="e.g. 012-3456789"
+              required
+            />
+            <span class="field-error" id="err-rep-phone"></span>
+          </div>
+        </fieldset>
+
+        <!-- ── Section 2: Issue Details ── -->
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend">2. Issue Details</legend>
+
+          <div class="field">
+            <label for="issue-type" class="label">Issue Type <span class="required">*</span></label>
+            <select id="issue-type" name="issue-type" class="input" required>
+              <option value="">— Select Issue Type —</option>
+              <option value="Electrical">Electrical (lights, sockets, fuse)</option>
+              <option value="Plumbing">Plumbing (water, sink, toilet)</option>
+              <option value="HVAC">Air Conditioning / Ventilation</option>
+              <option value="Furniture">Furniture / Fixtures</option>
+              <option value="IT Equipment">IT Equipment (computer, printer)</option>
+              <option value="Cleaning">Cleaning / Hygiene</option>
+              <option value="Security">Security (door, lock, CCTV)</option>
+              <option value="Other">Other</option>
+            </select>
+            <span class="field-error" id="err-issue-type"></span>
+          </div>
+
+          <div class="field">
+            <label for="priority" class="label">Priority Level <span class="required">*</span></label>
+            <div class="radio-group">
+              <label class="radio-label">
+                <input type="radio" name="priority" value="Low" /> Low — can wait a few days
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="priority" value="Medium" /> Medium — fix within 24 hours
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="priority" value="High" /> High — urgent, fix immediately
+              </label>
+            </div>
+            <span class="field-error" id="err-priority"></span>
+          </div>
+
+          <div class="field">
+            <label for="description" class="label">Describe the Problem <span class="required">*</span></label>
+            <textarea
+              id="description"
+              name="description"
+              class="input"
+              rows="4"
+              placeholder="Describe what is broken or not working..."
+              required
+            ></textarea>
+            <span class="field-error" id="err-description"></span>
+          </div>
+        </fieldset>
+
+        <!-- ── Section 3: Location (GPS) ── -->
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend">3. Location</legend>
+
+          <div class="field">
+            <label for="room-number" class="label">Room / Area Name <span class="required">*</span></label>
+            <input
+              type="text"
+              id="room-number"
+              name="room-number"
+              class="input"
+              placeholder="e.g. Level 3, Meeting Room B"
+              required
+            />
+            <span class="field-error" id="err-room-number"></span>
+          </div>
+
+          <!-- GPS Location capture -->
+          <div class="field">
+            <label class="label">GPS Coordinates (optional)</label>
+            <button type="button" id="btn-location" class="btn btn-outline">
+              📍 Get My Location
+            </button>
+            <!-- Shows coordinates after capture -->
+            <div id="location-result" class="location-result hidden">
+              <span id="location-text"></span>
+              <button type="button" id="btn-clear-location" class="btn-link">Remove</button>
+            </div>
+            <small class="field-hint">
+              Helps the maintenance team find the exact spot quickly.
+            </small>
+            <!-- Hidden inputs store the coordinates -->
+            <input type="hidden" id="gps-lat" name="gps-lat" />
+            <input type="hidden" id="gps-lng" name="gps-lng" />
+          </div>
+        </fieldset>
+
+        <!-- ── Section 4: Photo ── -->
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend">4. Photo Evidence (optional)</legend>
+
+          <div class="field">
+            <label class="label">Take a Photo or Upload One</label>
+
+            <div class="camera-controls">
+              <button type="button" id="btn-camera" class="btn btn-outline">
+                📷 Open Camera
+              </button>
+              <span class="or-divider">or</span>
+              <label class="btn btn-outline file-label">
+                📁 Choose File
+                <input
+                  type="file"
+                  id="file-input"
+                  accept="image/*"
+                  class="file-input-hidden"
+                />
+              </label>
+            </div>
+
+            <!-- Live camera preview (hidden until camera is opened) -->
+            <div id="camera-preview" class="camera-preview hidden">
+              <video id="camera-video" class="camera-video" autoplay playsinline></video>
+              <div class="camera-actions">
+                <button type="button" id="btn-capture" class="btn btn-primary">
+                  📸 Take Photo
+                </button>
+                <button type="button" id="btn-close-camera" class="btn btn-ghost">
+                  Cancel
+                </button>
+              </div>
+            </div>
+
+            <!-- Shows the photo thumbnail after capture -->
+            <div id="photo-preview" class="photo-preview hidden">
+              <img id="photo-img" src="" alt="Captured photo" class="photo-img" />
+              <button type="button" id="btn-remove-photo" class="btn btn-sm btn-danger">
+                Remove Photo
+              </button>
+            </div>
+
+            <!-- Hidden canvas used internally to capture a video frame -->
+            <canvas id="camera-canvas" class="hidden"></canvas>
+            <!-- Hidden input stores base64 photo data -->
+            <input type="hidden" id="photo-data" name="photo-data" />
+          </div>
+        </fieldset>
+
+        <!-- ── Submit ── -->
+        <div class="form-actions">
+          <button type="submit" id="btn-submit" class="btn btn-primary btn-full btn-lg">
+            Submit Request
+          </button>
+          <a href="index.html" class="btn btn-ghost btn-full" style="margin-top:0.5rem; text-align:center; display:block;">
+            Cancel
+          </a>
+        </div>
+
+      </form>
+    </div><!-- end #form-wrapper -->
+
+  </main>
+
+  <script src="js/storage.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/app.js"></script>
+
+  <script>
+    /**
+     * Maintenance Form Logic
+     * ─────────────────────────────────────────────────────────
+     * Your tasks:
+     *   1. GPS: capture coordinates using the Geolocation API
+     *   2. Camera: open live preview using MediaDevices API
+     *   3. Photo: capture a video frame and convert to base64
+     *   4. File upload: read a file as base64 using FileReader
+     *   5. Validation: check all required fields
+     *   6. Submission: save to localStorage and show success
+     */
+
+    // ════════════════════════════════════════════════════════
+    // GPS LOCATION
+    // ════════════════════════════════════════════════════════
+
+    document.getElementById('btn-location').addEventListener('click', function () {
+      var btn = this;
+
+      // TODO: Check if navigator.geolocation exists
+      //       If not: alert('Your browser does not support GPS location.') and return
+
+      // TODO: Update button text to '⏳ Getting location...' and disable it
+
+      // TODO: Call navigator.geolocation.getCurrentPosition(
+      //         onLocationSuccess,
+      //         onLocationError,
+      //         { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      //       )
+
+      /**
+       * onLocationSuccess(position)
+       * Called when GPS coordinates are found.
+       *
+       * Steps:
+       *   1. Get lat = position.coords.latitude.toFixed(6)
+       *   2. Get lng = position.coords.longitude.toFixed(6)
+       *   3. Store in hidden inputs: #gps-lat and #gps-lng
+       *   4. Show coordinates in #location-text
+       *   5. Remove 'hidden' from #location-result
+       *   6. Update button text to '✅ Location Captured' and re-enable it
+       */
+      function onLocationSuccess(position) {
+        // TODO: Implement this function
+      }
+
+      /**
+       * onLocationError(error)
+       * Called if GPS fails.
+       *
+       * Error codes:
+       *   1 → 'Permission denied. Please allow location access in your browser settings.'
+       *   2 → 'Location not available. Try again.'
+       *   3 → 'Location request timed out. Try again.'
+       *
+       * Steps:
+       *   1. Alert the appropriate error message
+       *   2. Reset button text to '📍 Get My Location' and re-enable it
+       */
+      function onLocationError(error) {
+        // TODO: Implement this function
+      }
+    });
+
+    // "Remove" link — clears the GPS data
+    document.getElementById('btn-clear-location').addEventListener('click', function () {
+      // TODO: Clear values of #gps-lat and #gps-lng
+      // TODO: Add 'hidden' to #location-result
+      // TODO: Reset #btn-location text to '📍 Get My Location'
+    });
+
+
+    // ════════════════════════════════════════════════════════
+    // CAMERA
+    // ════════════════════════════════════════════════════════
+
+    var mediaStream = null; // Holds the camera stream so we can stop it later
+
+    document.getElementById('btn-camera').addEventListener('click', function () {
+      // TODO: Call navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+      //       It returns a Promise
+      //       In .then(stream):
+      //         - Save stream to mediaStream variable
+      //         - Set document.getElementById('camera-video').srcObject = stream
+      //         - Remove 'hidden' from #camera-preview
+      //         - Add 'hidden' to #btn-camera
+      //       In .catch(err):
+      //         - alert('Could not access camera: ' + err.message)
+    });
+
+    document.getElementById('btn-capture').addEventListener('click', function () {
+      // TODO: Get the video element (#camera-video) and canvas element (#camera-canvas)
+      // TODO: Set canvas.width = video.videoWidth and canvas.height = video.videoHeight
+      // TODO: Draw the current video frame: canvas.getContext('2d').drawImage(video, 0, 0)
+      // TODO: Convert to base64: canvas.toDataURL('image/jpeg', 0.8)
+      // TODO: Save the base64 string to #photo-data hidden input
+      // TODO: Set #photo-img src to the base64 string
+      // TODO: Remove 'hidden' from #photo-preview
+      // TODO: Call stopCamera()
+    });
+
+    document.getElementById('btn-close-camera').addEventListener('click', function () {
+      // TODO: Call stopCamera()
+    });
+
+    /**
+     * stopCamera()
+     * Stops all video tracks (turns off camera LED) and hides the preview.
+     *
+     * Steps:
+     *   1. If mediaStream exists:
+     *      - Call mediaStream.getTracks().forEach(track => track.stop())
+     *      - Set mediaStream = null
+     *   2. Add 'hidden' to #camera-preview
+     *   3. Remove 'hidden' from #btn-camera
+     */
+    function stopCamera() {
+      // TODO: Implement this function
+    }
+
+    // File upload handler
+    document.getElementById('file-input').addEventListener('change', function () {
+      var file = this.files[0];
+      if (!file) return;
+
+      // TODO: Create a new FileReader()
+      // TODO: Set reader.onload = function(e) { ... }
+      //         Inside: e.target.result is the base64 data URL
+      //         Save it to #photo-data, set #photo-img src, show #photo-preview
+      // TODO: Call reader.readAsDataURL(file) to start reading
+    });
+
+    document.getElementById('btn-remove-photo').addEventListener('click', function () {
+      // TODO: Clear #photo-data value and #photo-img src
+      // TODO: Add 'hidden' to #photo-preview
+      // TODO: Reset the file input: document.getElementById('file-input').value = ''
+    });
+
+
+    // ════════════════════════════════════════════════════════
+    // FORM SUBMISSION
+    // ════════════════════════════════════════════════════════
+
+    document.getElementById('maintenance-form').addEventListener('submit', function (event) {
+      event.preventDefault();
+
+      clearErrors();
+
+      // TODO: Call validateMaintenanceForm() — if false, return
+
+      // TODO: Build a formData object with these fields:
+      //   reporterName, contactPhone, issueType, priority (use getSelectedRadio()),
+      //   description, roomNumber, gpsLat, gpsLng, photoData
+
+      // TODO: Call saveSubmission('maintenance-request', formData) from storage.js
+
+      // TODO: Call showNotification() with a relevant title and body
+
+      // TODO: Hide #form-wrapper and show #success-message
+    });
+
+    /**
+     * validateMaintenanceForm()
+     * Check all required fields. Returns true if all valid.
+     *
+     * Fields to validate:
+     *   rep-name    → 'Your name is required.'
+     *   rep-phone   → 'Contact number is required.'
+     *   issue-type  → 'Please select an issue type.'
+     *   priority    → 'Please select a priority level.' (use getSelectedRadio)
+     *   description → 'Please describe the problem.'
+     *   room-number → 'Room/area name is required.'
+     */
+    function validateMaintenanceForm() {
+      var valid = true;
+
+      // TODO: Validate each field using showError()
+
+      return valid;
+    }
+
+    /**
+     * getSelectedRadio(name)
+     * Gets the value of the checked radio button in a group.
+     * Returns empty string '' if none selected.
+     *
+     * Hint: document.querySelector('input[name="' + name + '"]:checked')
+     */
+    function getSelectedRadio(name) {
+      // TODO: Implement this function
+    }
+
+    // ── Helpers ──────────────────────────────────────────────
+    function showError(id, msg) {
+      // TODO: Find element by id and set its textContent to msg
+    }
+
+    function clearErrors() {
+      // TODO: Select all .field-error elements and set textContent to ''
+    }
+  </script>
+
+</body>
+</html>
